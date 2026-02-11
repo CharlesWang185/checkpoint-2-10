@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Catalog</title>
+    <style>
+        body {
+            font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+            margin: 24px;
+            color: #111827;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background: #f3f4f6;
+        }
+        .error {
+            margin-top: 8px;
+            color: #b91c1c;
+        }
+        .section {
+            margin-top: 24px;
+        }
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Course Catalog</h1>
+
+    <div class="section">
+        <form class="toolbar" th:action="@{/officer/catalog}" method="get">
+            <label>
+                Search
+                <input type="text" name="q" th:value="${query}">
+            </label>
+            <button type="submit">Search</button>
+            <a th:href="@{/officer/catalog}">Clear</a>
+        </form>
+    </div>
+
+    <div class="section">
+        <h2>Catalog Courses</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Title</th>
+                    <th>Department</th>
+                    <th>Number</th>
+                    <th>Active</th>
+                    <th>Toggle</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(courses)}">
+                    <td colspan="6">No courses found.</td>
+                </tr>
+                <tr th:each="course : ${courses}">
+                    <td th:text="${course.canonicalCode}">CSE 12</td>
+                    <td th:text="${course.title}">Basic Data Structures</td>
+                    <td th:text="${course.dept}">CSE</td>
+                    <td th:text="${course.number}">12</td>
+                    <td th:text="${course.active}">true</td>
+                    <td>
+                        <form th:action="@{/officer/catalog/{id}/toggle-active(id=${course.id})}" method="post">
+                            <button type="submit" th:text="${course.active} ? 'Disable' : 'Enable'">Disable</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Create Course</h2>
+        <form th:action="@{/officer/catalog}" method="post" th:object="${catalogForm}">
+            <label>
+                Dept or Code
+                <input type="text" th:field="*{deptOrCode}" placeholder="CSE 12" required>
+            </label>
+            <label>
+                Title
+                <input type="text" th:field="*{title}" required>
+            </label>
+            <button type="submit">Create</button>
+        </form>
+        <div class="error" th:if="${error}" th:text="${error}">Course already exists.</div>
+    </div>
+</body>
+</html>

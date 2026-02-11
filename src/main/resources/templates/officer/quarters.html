@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Quarters</title>
+    <style>
+        body {
+            font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+            margin: 24px;
+            color: #111827;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background: #f3f4f6;
+        }
+        .error {
+            margin-top: 8px;
+            color: #b91c1c;
+        }
+        .section {
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Officer Quarters</h1>
+
+    <div class="section">
+        <h2>Existing Quarters</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>State</th>
+                    <th>Update State</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(quarters)}">
+                    <td colspan="3">No quarters yet.</td>
+                </tr>
+                <tr th:each="quarter : ${quarters}">
+                    <td th:text="${quarter.code}">FA26</td>
+                    <td th:text="${quarter.state}">HIDDEN</td>
+                    <td>
+                        <form th:action="@{/officer/quarters/{id}/state(id=${quarter.id})}" method="post">
+                            <select name="state">
+                                <option th:each="state : ${states}"
+                                        th:value="${state}"
+                                        th:text="${state}"
+                                        th:selected="${state} == ${quarter.state}">
+                                    HIDDEN
+                                </option>
+                            </select>
+                            <button type="submit">Update</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Create New Quarter</h2>
+        <form th:action="@{/officer/quarters}" method="post" th:object="${quarterForm}">
+            <label>
+                Code
+                <input type="text" th:field="*{code}" required>
+            </label>
+            <label>
+                Year
+                <input type="number" th:field="*{academicYear}" required>
+            </label>
+            <label>
+                Term
+                <input type="number" th:field="*{term}" required>
+            </label>
+            <button type="submit">Create</button>
+        </form>
+        <div class="error" th:if="${error}" th:text="${error}">Quarter code already exists.</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Offering</title>
+    <style>
+        body {
+            font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+            margin: 24px;
+            color: #111827;
+        }
+        .section {
+            margin-top: 24px;
+        }
+        .error {
+            margin-top: 8px;
+            color: #b91c1c;
+        }
+        label {
+            display: block;
+            margin: 8px 0;
+        }
+        select, input {
+            min-width: 260px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Create Offering</h1>
+
+    <div class="section">
+        <form th:action="@{/officer/offerings}" method="post" th:object="${offeringForm}">
+            <label>
+                Quarter
+                <select th:field="*{quarterId}" required>
+                    <option value="">Select quarter</option>
+                    <option th:each="q : ${quarters}"
+                            th:value="${q.id}"
+                            th:text="${q.code}"
+                            th:selected="${q.id} == ${selectedQuarterId}">
+                        FA26
+                    </option>
+                </select>
+            </label>
+            <label>
+                Course
+                <select th:field="*{catalogCourseId}" required>
+                    <option value="">Select course</option>
+                    <option th:each="course : ${activeCourses}"
+                            th:value="${course.id}"
+                            th:text="${course.canonicalCode + ' - ' + course.title}">
+                        CSE 12 - Basic Data Structures
+                    </option>
+                </select>
+            </label>
+            <label>
+                Credits
+                <input type="number" th:field="*{credits}" min="0" required>
+            </label>
+            <label>
+                Prerequisites
+                <select th:field="*{prerequisiteIds}" multiple size="6">
+                    <option th:each="course : ${activeCourses}"
+                            th:value="${course.id}"
+                            th:text="${course.canonicalCode}">
+                        CSE 8A
+                    </option>
+                </select>
+            </label>
+            <button type="submit">Create Offering</button>
+        </form>
+        <div class="error" th:if="${error}" th:text="${error}">Offering already exists.</div>
+        <div class="section">
+            <a th:href="@{/officer/offerings(quarterId=${selectedQuarterId})}">Back to offerings</a>
+        </div>
+    </div>
+</body>
+</html>

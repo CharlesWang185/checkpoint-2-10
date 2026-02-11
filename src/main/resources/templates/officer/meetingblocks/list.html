@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Blocks</title>
+    <style>
+        body {
+            font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+            margin: 24px;
+            color: #111827;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background: #f3f4f6;
+        }
+        .section {
+            margin-top: 24px;
+        }
+        .error {
+            margin-top: 8px;
+            color: #b91c1c;
+        }
+        label {
+            display: block;
+            margin: 8px 0;
+        }
+        select, input {
+            min-width: 220px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Meeting Blocks</h1>
+    <p>
+        Series: <span th:text="${series.seriesLetter}">A</span>
+        (Course <span th:text="${series.offering.catalogCourse.canonicalCode}">CSE 12</span>)
+    </p>
+
+    <div class="section">
+        <h2>Existing Blocks</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Teacher</th>
+                    <th>Classroom</th>
+                    <th>Days Mask</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Final Date</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(blocks)}">
+                    <td colspan="8">No meeting blocks yet.</td>
+                </tr>
+                <tr th:each="block : ${blocks}">
+                    <form th:action="@{/officer/series/meetingblocks/{id}(id=${block.id})}" method="post" th:object="${blockForm}">
+                        <td>
+                            <select name="type">
+                                <option th:each="type : ${types}"
+                                        th:value="${type}"
+                                        th:text="${type}"
+                                        th:selected="${type} == ${block.type}">
+                                    LECTURE
+                                </option>
+                            </select>
+                        </td>
+                        <td>
+                            <select name="teacherId">
+                                <option value="">Unassigned</option>
+                                <option th:each="teacher : ${teachers}"
+                                        th:value="${teacher.id}"
+                                        th:text="${teacher.user.email}"
+                                        th:selected="${series.teacher != null && teacher.id == series.teacher.id}">
+                                    teacher@demo.edu
+                                </option>
+                            </select>
+                        </td>
+                        <td>
+                            <select name="classroomId">
+                                <option value="">Unassigned</option>
+                                <option th:each="room : ${classrooms}"
+                                        th:value="${room.id}"
+                                        th:text="${room.building + ' ' + room.roomNumber}"
+                                        th:selected="${block.classroom != null && room.id == block.classroom.id}">
+                                    BLDG 101
+                                </option>
+                            </select>
+                        </td>
+                        <td><input type="number" name="daysOfWeekMask" th:value="${block.daysOfWeekMask}"></td>
+                        <td><input type="time" name="startTime" th:value="${block.startTime}"></td>
+                        <td><input type="time" name="endTime" th:value="${block.endTime}"></td>
+                        <td><input type="date" name="finalDate" th:value="${block.finalDate}"></td>
+                        <td><button type="submit">Save</button></td>
+                    </form>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Create Block</h2>
+        <form th:action="@{/officer/series/{id}/meetingblocks(id=${series.id})}" method="post" th:object="${blockForm}">
+            <label>
+                Type
+                <select th:field="*{type}" required>
+                    <option value="">Select type</option>
+                    <option th:each="type : ${types}" th:value="${type}" th:text="${type}">LECTURE</option>
+                </select>
+            </label>
+            <label>
+                Teacher (optional)
+                <select th:field="*{teacherId}">
+                    <option value="">Unassigned</option>
+                    <option th:each="teacher : ${teachers}"
+                            th:value="${teacher.id}"
+                            th:text="${teacher.user.email}">
+                        teacher@demo.edu
+                    </option>
+                </select>
+            </label>
+            <label>
+                Classroom (optional)
+                <select th:field="*{classroomId}">
+                    <option value="">Unassigned</option>
+                    <option th:each="room : ${classrooms}"
+                            th:value="${room.id}"
+                            th:text="${room.building + ' ' + room.roomNumber}">
+                        BLDG 101
+                    </option>
+                </select>
+            </label>
+            <label>
+                Days of Week Mask
+                <input type="number" th:field="*{daysOfWeekMask}" min="0" required>
+            </label>
+            <label>
+                Start Time
+                <input type="time" th:field="*{startTime}" required>
+            </label>
+            <label>
+                End Time
+                <input type="time" th:field="*{endTime}" required>
+            </label>
+            <label>
+                Final Date (optional)
+                <input type="date" th:field="*{finalDate}">
+            </label>
+            <button type="submit">Create Block</button>
+        </form>
+        <div class="error" th:if="${error}" th:text="${error}">Conflict detected.</div>
+    </div>
+
+    <div class="section">
+        <a th:href="@{/officer/offerings/{id}/series(id=${series.offering.id})}">Back to series</a>
+    </div>
+</body>
+</html>

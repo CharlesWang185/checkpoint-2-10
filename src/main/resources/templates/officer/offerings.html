@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Offerings</title>
+    <style>
+        body {
+            font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+            margin: 24px;
+            color: #111827;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background: #f3f4f6;
+        }
+        .section {
+            margin-top: 24px;
+        }
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Course Offerings</h1>
+
+    <div class="section">
+        <form class="toolbar" th:action="@{/officer/offerings}" method="get">
+            <label>
+                Quarter
+                <select name="quarterId">
+                    <option th:each="q : ${quarters}"
+                            th:value="${q.id}"
+                            th:text="${q.code}"
+                            th:selected="${q.id} == ${selectedQuarterId}">
+                        FA26
+                    </option>
+                </select>
+            </label>
+            <button type="submit">Filter</button>
+            <a th:href="@{/officer/offerings}">Clear</a>
+            <a th:href="@{/officer/offerings/new(quarterId=${selectedQuarterId})}">Create Offering</a>
+        </form>
+    </div>
+
+    <div class="section">
+        <h2>Offerings</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Quarter</th>
+                    <th>Course</th>
+                    <th>Title</th>
+                    <th>Credits</th>
+                    <th>Prerequisites</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(offerings)}">
+                    <td colspan="5">No offerings found.</td>
+                </tr>
+                <tr th:each="offering : ${offerings}">
+                    <td th:text="${offering.quarter.code}">FA26</td>
+                    <td th:text="${offering.catalogCourse.canonicalCode}">CSE 12</td>
+                    <td th:text="${offering.catalogCourse.title}">Basic Data Structures</td>
+                    <td th:text="${offering.credits}">4</td>
+                    <td>
+                        <span th:if="${prereqMap[offering.id]} != null"
+                              th:text="${#strings.listJoin(prereqMap[offering.id], ', ')}">CSE 8A</span>
+                        <span th:if="${prereqMap[offering.id]} == null">None</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

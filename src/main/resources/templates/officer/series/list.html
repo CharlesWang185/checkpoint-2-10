@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Series</title>
+    <style>
+        body {
+            font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+            margin: 24px;
+            color: #111827;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background: #f3f4f6;
+        }
+        .section {
+            margin-top: 24px;
+        }
+        .error {
+            margin-top: 8px;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <h1>Series for <span th:text="${offering.catalogCourse.canonicalCode}">CSE 12</span></h1>
+    <p>Quarter: <span th:text="${offering.quarter.code}">FA26</span></p>
+
+    <div class="section">
+        <h2>Existing Series</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Series</th>
+                    <th>Teacher</th>
+                    <th>Capacity</th>
+                    <th>Section Codes</th>
+                    <th>Meeting Blocks</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(seriesList)}">
+                    <td colspan="5">No series yet.</td>
+                </tr>
+                <tr th:each="series : ${seriesList}">
+                    <td th:text="${series.seriesLetter}">A</td>
+                    <td th:text="${series.teacher != null ? series.teacher.user.email : 'Unassigned'}">Unassigned</td>
+                    <td th:text="${series.capacity}">30</td>
+                    <td>
+                        <span th:text="${series.seriesLetter + '00'}">A00</span>,
+                        <span th:text="${series.seriesLetter + '01'}">A01</span>,
+                        <span th:text="${series.seriesLetter + '02'}">A02</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/officer/series/{id}/meetingblocks(id=${series.id})}">Edit blocks</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Create Series</h2>
+        <form th:action="@{/officer/offerings/{id}/series(id=${offering.id})}" method="post" th:object="${seriesForm}">
+            <label>
+                Capacity
+                <input type="number" th:field="*{capacity}" min="1" required>
+            </label>
+            <label>
+                Teacher (optional)
+                <select th:field="*{teacherId}">
+                    <option value="">Unassigned</option>
+                    <option th:each="teacher : ${teachers}"
+                            th:value="${teacher.id}"
+                            th:text="${teacher.user.email}">
+                        teacher@demo.edu
+                    </option>
+                </select>
+            </label>
+            <button type="submit">Create Series</button>
+        </form>
+        <div class="error" th:if="${error}" th:text="${error}">Series limit reached.</div>
+    </div>
+
+    <div class="section">
+        <a th:href="@{/officer/offerings}">Back to offerings</a>
+    </div>
+</body>
+</html>
